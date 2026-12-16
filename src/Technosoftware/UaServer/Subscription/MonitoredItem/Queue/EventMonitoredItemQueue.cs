@@ -61,9 +61,9 @@ namespace Technosoftware.UaServer
         public int ItemsInQueue => m_events.Count;
 
         /// <inheritdoc/>
-        public bool Dequeue(out EventFieldList value)
+        public bool Dequeue(out QueuedEvent value)
         {
-            value = null;
+            value = default;
             if (m_events.Count != 0)
             {
                 value = m_events[0];
@@ -88,7 +88,7 @@ namespace Technosoftware.UaServer
         }
 
         /// <inheritdoc/>
-        public void Enqueue(EventFieldList value)
+        public void Enqueue(QueuedEvent value)
         {
             if (QueueSize == 0)
             {
@@ -100,7 +100,7 @@ namespace Technosoftware.UaServer
             //Discard oldest
             if (m_events.Count == QueueSize)
             {
-                Dequeue(out EventFieldList _);
+                Dequeue(out QueuedEvent _);
             }
 
             m_events.Add(value);
@@ -116,8 +116,7 @@ namespace Technosoftware.UaServer
 
             for (int i = 0; i < maxCount; i++)
             {
-                if (m_events[i] is EventFieldList processedEvent &&
-                    ReferenceEquals(instance, processedEvent.Handle))
+                if (ReferenceEquals(instance, m_events[i].Handle))
                 {
                     return true;
                 }
@@ -146,7 +145,7 @@ namespace Technosoftware.UaServer
         /// <summary>
         /// the contained in the queue
         /// </summary>
-        protected List<EventFieldList> m_events;
+        protected List<QueuedEvent> m_events;
 
         /// <summary>
         /// The logger to use here and in derived classes

@@ -945,7 +945,7 @@ namespace Technosoftware.UaServer
                 DateTime start1 = DateTime.UtcNow;
 
                 // collect notifications to publish.
-                var events = new Queue<EventFieldList>();
+                var events = new Queue<QueuedEvent>();
                 var datachanges = new Queue<MonitoredItemNotification>();
                 var datachangeDiagnostics = new Queue<DiagnosticInfo>();
 
@@ -1175,7 +1175,7 @@ namespace Technosoftware.UaServer
         /// Construct a message from the queues.
         /// </summary>
         private NotificationMessage ConstructMessage(
-            Queue<EventFieldList> events,
+            Queue<QueuedEvent> events,
             Queue<MonitoredItemNotification> datachanges,
             Queue<DiagnosticInfo> datachangeDiagnostics,
             out int notificationCount)
@@ -1207,7 +1207,7 @@ namespace Technosoftware.UaServer
 
                 while (events.Count > 0 && notificationCount < notificationLimit)
                 {
-                    eventFields.Add(events.Dequeue());
+                    eventFields.Add(events.Dequeue().Fields);
                     notificationCount++;
                 }
 

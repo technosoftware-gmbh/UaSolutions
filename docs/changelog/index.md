@@ -1,6 +1,52 @@
 # Changelog
 
 -------------------------------------------------------------------------------------------------------------
+## OPC UA Solutions .NET - 7.1.0
+
+Update to the OPC Foundation Stack Version 2.0.4. The stack 2.0.3 and later ships only .NET 10.0, .NET 11.0 and
+.NET 4.8 assemblies, and 2.0.4 fixes two high severity vulnerabilities in the packages the stack depends on.
+
+### Breaking Changes
+
+- .NET 9.0 and .NET 8.0 are no longer supported (both are end of life since 10 November 2026, and the stack has
+  no assemblies for them anymore). The packages target .NET 10.0 and .NET 4.8. A .NET 11.0 application uses the
+  .NET 10.0 assemblies. Stay on 7.0.x for .NET 9.0 or .NET 8.0.
+- The stack 2.0.3 made `MonitoredItemNotification` and `EventFieldList` value types and removed their
+  `Message`, `DiagnosticInfo` and `Handle` properties. The UaClient and UaServer sources follow upstream:
+  - `MonitoredItem.SaveValueInCache(newValue, message, diagnosticInfo)` keeps the message and the diagnostic
+    info with the cached value; `MonitoredItem.LastMessage` returns it.
+  - `MonitoredItem.GetServiceResult(notification)` is now `GetServiceResult(notification, message,
+    diagnosticInfo)`, and `GetServiceResult(notification, index)` is now `GetServiceResult(eventFields,
+    message, index)`. The new `MonitoredItem.GetLastServiceResult()` returns the result of the last data change.
+  - A notification handler can no longer cast `e.NotificationValue` with `as`; use
+    `e.NotificationValue is MonitoredItemNotification notification` and `monitoredItem.LastMessage`.
+  - The server queues events as `QueuedEvent` (event fields plus the event instance they came from):
+    `IUaEventMonitoredItemQueue.Enqueue`/`Dequeue`, `IEventQueueHandler.QueueEvent`/`Publish`,
+    `UaMonitoredItem.QueueEvent(QueuedEvent)` and the event `Publish` of `IUaMonitoredItem` use it. An
+    `EventFieldList` converts to a `QueuedEvent` implicitly, so a durable queue that restores stored fields
+    keeps working; see the DurableSubscription tutorial.
+- `UaServerOperationContext.ClientUserId` (new member of `ISessionOperationContext`) returns the ClientUserId of
+  OPC 10000-5 6.4.3: `null` for an anonymous user, the user name for a UserName token, otherwise the display
+  name of the identity.
+- The server no longer calls the obsolete, process wide `Nonce.SetMinNonceValue`. The session nonce length
+  still comes from `SecurityConfiguration.NonceLength` of each server.
+
+### Changes
+
+- Moved to version 2.0.4 of the OPC Foundation .NET Standard stack, which needs the `Microsoft.Extensions.*`
+  and `System.*` packages at 11.0.1 (Telemetry and Compliance 11.1.0) and `Microsoft.AspNetCore.*` 2.3.15 on
+  .NET 4.8.
+- Security: 7.0.2 depends on `System.Text.Json` 10.0.13, which has two known high severity vulnerabilities:
+  [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (CVE-2026-128145, .NET denial of
+  service) and [GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89). The same advisory
+  covers `Microsoft.Bcl.Cryptography` and `System.Formats.Cbor` 10.0.0 to 10.0.15 and 11.0.0, so stack 2.0.3 is
+  affected too. Stack 2.0.4 depends on the patched 11.0.1 packages and pins `Microsoft.Bcl.Cryptography` 10.0.16.
+  On .NET 10.0, also install the .NET 10.0.16 runtime or later.
+- The HTTPS binding of the stack 2.0.4 aligns the WSS user token policies with the configured security policies
+  (UA-.NETStandard#5311). Server and client fixes of the upstream `Opc.Ua.Server` and `Opc.Ua.Client` 2.0.3/2.0.4
+  packages are not ported into the UaServer and UaClient sources by this release.
+
+-------------------------------------------------------------------------------------------------------------
 ## OPC UA Solutions .NET - 7.0.2
 
 ### Breaking Changes
@@ -165,6 +211,23 @@
   The fix belongs in the OPC Foundation stack and is tracked upstream in
   [UA-.NETStandard#4981](https://github.com/OPCFoundation/UA-.NETStandard/issues/4981).
   Fixed in 7.0.1, which uses the stack 2.0.2.
+
+-------------------------------------------------------------------------------------------------------------
+## OPC UA Solutions .NET - 6.2.3
+
+Security update. The OPC Foundation stack 1.5.378.196 depends on `System.Text.Json` 10.0.8, which has two known
+high severity vulnerabilities: [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)
+(CVE-2026-128145, .NET denial of service) and
+[GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89). There is no newer 1.5.378 stack
+release, so the packages now depend on the patched version directly.
+
+### Changes
+
+- `Technosoftware.UaSolutions.UaConfiguration` (and so UaClient and UaServer) references `System.Text.Json`
+  10.0.16 on .NET 9.0, .NET 8.0 and .NET 4.8. On .NET 10.0 the framework copy is used: install the .NET 10.0.16
+  runtime or later, which fixes CVE-2026-128145 there.
+- The `Microsoft.Extensions.*` and `System.*` package versions moved to 10.0.16.
+- A restore with NuGet audit (`NU1903` as an error) no longer fails.
 
 -------------------------------------------------------------------------------------------------------------
 ## OPC UA Solutions .NET - 6.2.2

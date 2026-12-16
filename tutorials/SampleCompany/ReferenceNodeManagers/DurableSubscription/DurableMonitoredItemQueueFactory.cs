@@ -499,14 +499,14 @@ namespace SampleCompany.NodeManagers.DurableSubscription
             bool isPersisted = decoder.ReadBoolean(null);
 
             int count = decoder.ReadInt32(null);
-            var events = new List<EventFieldList>(count);
+            var events = new List<QueuedEvent>(count);
             for (int i = 0; i < count; i++)
             {
-                events.Add(new EventFieldList
+                events.Add(new QueuedEvent(new EventFieldList
                 {
                     ClientHandle = decoder.ReadUInt32(null),
                     EventFields = decoder.ReadVariantArray(null)
-                });
+                }));
             }
 
             var batch = new EventBatch(id, events, batchSize, monitoredItemId);

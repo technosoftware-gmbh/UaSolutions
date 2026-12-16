@@ -46,7 +46,7 @@ This command restores the tree of dependencies.
 2.  Navigate to the folder tutorials/SampleCompany/Simple/SampleServer.
 3.  To run the server sample type  
        
-    dotnet run --no-restore --framework net8.0 --project SampleCompany.SampleServer.csproj --autoaccept
+    dotnet run --no-restore --framework net10.0 --project SampleCompany.SampleServer.csproj --autoaccept
     -   The server is now running and waiting for connections.
     -   The --autoaccept flag allows to auto accept unknown certificates and should only be used to simplify testing.
 
@@ -56,7 +56,7 @@ This command restores the tree of dependencies.
 2.  Navigate to the folder tutorials/SampleCompany/Simple/SampleClient.
 3.  To run the client sample type   
       
-    dotnet run --no-restore --framework net8.0 --project SampleCompany.SampleClient.csproj --autoaccept
+    dotnet run --no-restore --framework net10.0 --project SampleCompany.SampleClient.csproj --autoaccept
     -   The client connects to the OPC UA console sample server running on the same host.
     -   The --autoaccept flag allows to auto accept unknown certificates and should only be used to simplify testing.
 4.  If not using the --autoaccept auto accept option, on first connection, or after certificates were renewed, the server may have refused the client certificate. Check the server and client folder %LocalApplicationData%/OPC Foundation/pki/rejected for rejected certificates. To approve a certificate copy it to the %LocalApplicationData%/OPC Foundation/pki/trusted.

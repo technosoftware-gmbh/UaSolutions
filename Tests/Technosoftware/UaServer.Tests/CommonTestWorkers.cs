@@ -653,7 +653,7 @@ namespace Technosoftware.UaServer.Tests
                         "Notification: {0} {1} {2}",
                         publishResponse.NotificationMessage.SequenceNumber,
                         dataChangeNotification?.MonitoredItems[0].Value.ToString()
-                        ?? eventNotification?.Events[0].Message.ToString(),
+                        ?? eventNotification?.Events[0].EventFields.ToString(),
                         publishResponse.NotificationMessage.PublishTime);
                 }
 

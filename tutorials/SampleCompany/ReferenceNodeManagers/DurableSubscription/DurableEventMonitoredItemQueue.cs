@@ -86,9 +86,9 @@ namespace SampleCompany.NodeManagers.DurableSubscription
         public int ItemsInQueue { get; private set; }
 
         /// <inheritdoc/>
-        public bool Dequeue(out EventFieldList value)
+        public bool Dequeue(out QueuedEvent value)
         {
-            value = null;
+            value = default;
             if (ItemsInQueue > 0)
             {
                 if (m_dequeueBatch.IsPersisted)
@@ -118,7 +118,7 @@ namespace SampleCompany.NodeManagers.DurableSubscription
         }
 
         /// <inheritdoc/>
-        public void Enqueue(EventFieldList value)
+        public void Enqueue(QueuedEvent value)
         {
             if (QueueSize == 0)
             {
@@ -130,7 +130,7 @@ namespace SampleCompany.NodeManagers.DurableSubscription
             //Discard oldest
             if (ItemsInQueue == QueueSize)
             {
-                Dequeue(out EventFieldList _);
+                Dequeue(out QueuedEvent _);
             }
 
             m_enqueueBatch.Events.Add(value);
@@ -220,10 +220,9 @@ namespace SampleCompany.NodeManagers.DurableSubscription
             for (int i = 0; i < maxCount; i++)
             {
                 // Check in the enqueue batch
-                if (i < m_enqueueBatch.Events.Count &&
-                    m_enqueueBatch.Events[i] is EventFieldList processedEvent)
+                if (i < m_enqueueBatch.Events.Count)
                 {
-                    if (ReferenceEquals(instance, processedEvent.Handle))
+                    if (ReferenceEquals(instance, m_enqueueBatch.Events[i].Handle))
                     {
                         return true;
                     }
@@ -233,9 +232,7 @@ namespace SampleCompany.NodeManagers.DurableSubscription
                 {
                     int indexInStoredBatch = i - m_enqueueBatch.Events.Count;
                     if (indexInStoredBatch < m_eventBatches[^1].Events.Count &&
-                        m_eventBatches[^1].Events[
-                            indexInStoredBatch] is EventFieldList storedEvent &&
-                        ReferenceEquals(instance, storedEvent.Handle))
+                        ReferenceEquals(instance, m_eventBatches[^1].Events[indexInStoredBatch].Handle))
                     {
                         return true;
                     }
@@ -395,7 +392,7 @@ namespace SampleCompany.NodeManagers.DurableSubscription
     /// </summary>
     public class EventBatch : BatchBase
     {
-        public EventBatch(List<EventFieldList> events, uint batchSize, uint monitoredItemId)
+        public EventBatch(List<QueuedEvent> events, uint batchSize, uint monitoredItemId)
             : base(batchSize, monitoredItemId)
         {
             Events = events;
@@ -404,13 +401,13 @@ namespace SampleCompany.NodeManagers.DurableSubscription
         /// <summary>
         /// Creates a batch restored from disk, which keeps the Id it was stored with
         /// </summary>
-        public EventBatch(Guid id, List<EventFieldList> events, uint batchSize, uint monitoredItemId)
+        public EventBatch(Guid id, List<QueuedEvent> events, uint batchSize, uint monitoredItemId)
             : base(id, batchSize, monitoredItemId)
         {
             Events = events;
         }
 
-        public List<EventFieldList> Events { get; private set; }
+        public List<QueuedEvent> Events { get; private set; }
 
         public override void SetPersisted()
         {
@@ -419,7 +416,7 @@ namespace SampleCompany.NodeManagers.DurableSubscription
             PersistingInProgress = false;
         }
 
-        public void Restore(List<EventFieldList> events)
+        public void Restore(List<QueuedEvent> events)
         {
             Events = events;
             IsPersisted = false;

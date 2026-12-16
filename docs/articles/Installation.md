@@ -21,7 +21,7 @@
 
 Please follow instructions in this [article](https://dotnet.microsoft.com/en-us/learn/dotnet/hello-world-tutorial/intro) to setup the dotnet command line environment for your platform.
 
-As of today, .NET 10.0, .NET 9.0, or .NET 8.0 is required. The article describes the installation of .NET 10.0 for Windows, Linux and macOS. This version also works with the OPC UA Client and Server Solutions we provide in this GitHub repositories.
+As of version 7.1, .NET 10.0 (or .NET 4.8 on Windows) is required. The article describes the installation of .NET 10.0 for Windows, Linux and macOS. This version also works with the OPC UA Client and Server Solutions we provide in this GitHub repositories.
 
 Please follow at least the sections:
 
@@ -100,7 +100,7 @@ This command restores the tree of dependencies.
 2. Navigate to the folder **tutorials/SampleCompany/v5/SampleServer**.
 3. To run the server sample type
 
-   `dotnet run --no-restore --framework net9.0 --project SampleCompany.SampleServer.csproj --autoaccept`
+   `dotnet run --no-restore --framework net10.0 --project SampleCompany.SampleServer.csproj --autoaccept`
 
    - The server is now running and waiting for connections.
    - The `--autoaccept` flag allows to auto accept unknown certificates and should only be used to simplify testing.
@@ -109,7 +109,7 @@ This command restores the tree of dependencies.
 1. Open a command prompt.
 2. Navigate to the folder **tutorials/SampleCompany/v5/SampleClient**.
 3. To run the client sample type
-   `dotnet run --no-restore --framework net9.0 --project SampleCompany.SampleClient.csproj --autoaccept`
+   `dotnet run --no-restore --framework net10.0 --project SampleCompany.SampleClient.csproj --autoaccept`
    
    - The client connects to the OPC UA console sample server running on the same host.
    - The `--autoaccept` flag allows to auto accept unknown certificates and should only be used to simplify testing.

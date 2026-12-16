@@ -62,7 +62,7 @@ namespace Technosoftware.UaServer.Tests
             Assert.That(result, Is.Not.Empty);
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(0));
             MonitoredItemNotification publishResult = result.FirstOrDefault();
-            Assert.That(publishResult?.Value, Is.EqualTo(dataValue));
+            Assert.That(publishResult.Value, Is.EqualTo(dataValue));
             DiagnosticInfo publishErrorResult = result2.FirstOrDefault();
             Assert.That(
                 publishErrorResult.InnerStatusCode,
@@ -82,12 +82,12 @@ namespace Technosoftware.UaServer.Tests
 
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(1));
 
-            var result = new Queue<EventFieldList>();
+            var result = new Queue<QueuedEvent>();
             monitoredItem.Publish(new UaServerOperationContext(monitoredItem), result, 1);
 
             Assert.That(result, Is.Not.Empty);
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(0));
-            EventFieldList publishResult = result.FirstOrDefault();
+            QueuedEvent publishResult = result.FirstOrDefault();
             Assert.That(publishResult, Is.Not.Null);
             Assert.That(publishResult.Handle, Is.AssignableTo<AuditUrlMismatchEventState>());
         }
@@ -113,7 +113,7 @@ namespace Technosoftware.UaServer.Tests
 
             Assert.That(result, Is.Not.Empty);
             MonitoredItemNotification publishResult = result.FirstOrDefault();
-            Assert.That(publishResult?.Value, Is.EqualTo(dataValue));
+            Assert.That(publishResult.Value, Is.EqualTo(dataValue));
             DiagnosticInfo publishErrorResult = result2.FirstOrDefault();
             Assert.That(
                 publishErrorResult.InnerStatusCode,
@@ -138,12 +138,12 @@ namespace Technosoftware.UaServer.Tests
 
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(2));
 
-            var result = new Queue<EventFieldList>();
+            var result = new Queue<QueuedEvent>();
             monitoredItem.Publish(new UaServerOperationContext(monitoredItem), result, 3);
 
             Assert.That(result, Is.Not.Empty);
             Assert.That(result.Count, Is.EqualTo(3));
-            EventFieldList publishResult = result.LastOrDefault();
+            QueuedEvent publishResult = result.LastOrDefault();
             Assert.That(publishResult, Is.Not.Null);
             Assert.That(publishResult.Handle, Is.AssignableTo<EventQueueOverflowEventState>());
         }
@@ -166,17 +166,17 @@ namespace Technosoftware.UaServer.Tests
 
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(2));
 
-            var result = new Queue<EventFieldList>();
+            var result = new Queue<QueuedEvent>();
             bool moreItems = monitoredItem.Publish(new UaServerOperationContext(monitoredItem), result, 2);
 
             Assert.That(moreItems, Is.True);
             Assert.That(result, Is.Not.Empty);
             Assert.That(result.Count, Is.EqualTo(2));
-            EventFieldList publishResult = result.LastOrDefault();
+            QueuedEvent publishResult = result.LastOrDefault();
             Assert.That(publishResult, Is.Not.Null);
             Assert.That(publishResult.Handle, Is.AssignableTo<AuditUrlMismatchEventState>());
 
-            var result2 = new Queue<EventFieldList>();
+            var result2 = new Queue<QueuedEvent>();
             bool moreItems2 = monitoredItem.Publish(
                 new UaServerOperationContext(monitoredItem),
                 result2,
@@ -185,7 +185,7 @@ namespace Technosoftware.UaServer.Tests
             Assert.That(moreItems2, Is.False);
             Assert.That(result2, Is.Not.Empty);
             Assert.That(result2.Count, Is.EqualTo(1));
-            EventFieldList publishResult2 = result2.FirstOrDefault();
+            QueuedEvent publishResult2 = result2.FirstOrDefault();
             Assert.That(publishResult2, Is.Not.Null);
             Assert.That(publishResult2.Handle, Is.AssignableTo<EventQueueOverflowEventState>());
         }
@@ -208,12 +208,12 @@ namespace Technosoftware.UaServer.Tests
 
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(2));
 
-            var result = new Queue<EventFieldList>();
+            var result = new Queue<QueuedEvent>();
             monitoredItem.Publish(new UaServerOperationContext(monitoredItem), result, 3);
 
             Assert.That(result, Is.Not.Empty);
             Assert.That(result.Count, Is.EqualTo(3));
-            EventFieldList publishResult = result.FirstOrDefault();
+            QueuedEvent publishResult = result.FirstOrDefault();
             Assert.That(publishResult, Is.Not.Null);
             Assert.That(publishResult.Handle, Is.AssignableTo<EventQueueOverflowEventState>());
         }
@@ -233,17 +233,17 @@ namespace Technosoftware.UaServer.Tests
 
             Assert.That(monitoredItem.ItemsInQueue, Is.EqualTo(3));
 
-            var result = new Queue<EventFieldList>();
+            var result = new Queue<QueuedEvent>();
             bool moreItems = monitoredItem.Publish(new UaServerOperationContext(monitoredItem), result, 2);
 
             Assert.That(moreItems, Is.True);
             Assert.That(result, Is.Not.Empty);
             Assert.That(result.Count, Is.EqualTo(2));
-            EventFieldList publishResult = result.LastOrDefault();
+            QueuedEvent publishResult = result.LastOrDefault();
             Assert.That(publishResult, Is.Not.Null);
             Assert.That(publishResult.Handle, Is.AssignableTo<AuditUrlMismatchEventState>());
 
-            var result2 = new Queue<EventFieldList>();
+            var result2 = new Queue<QueuedEvent>();
             bool moreItems2 = monitoredItem.Publish(
                 new UaServerOperationContext(monitoredItem),
                 result2,
@@ -252,7 +252,7 @@ namespace Technosoftware.UaServer.Tests
             Assert.That(moreItems2, Is.False);
             Assert.That(result2, Is.Not.Empty);
             Assert.That(result2.Count, Is.EqualTo(1));
-            EventFieldList publishResult2 = result2.LastOrDefault();
+            QueuedEvent publishResult2 = result2.LastOrDefault();
             Assert.That(publishResult2, Is.Not.Null);
             Assert.That(publishResult2.Handle, Is.AssignableTo<AuditUrlMismatchEventState>());
         }

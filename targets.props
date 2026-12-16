@@ -4,9 +4,12 @@
        .NET Core 10 until 14-NOV-2028
        .NET 4.8 (library and test targets only; the apps and tools stay .NET only)
 
+    Only supported up to UASolutions version 7.0 (the OPC Foundation stack 2.0.3 and later
+    no longer ships .NET 9.0 and .NET 8.0 assemblies):
+       .NET Core 9, end of life since 10-NOV-2026
+       .NET Core 8, end of life since 10-NOV-2026
+
     Only supported in UASolutions version 5:
-       .NET Core 9 until 10-NOV-2026
-       .NET Core 8 until 10-NOV-2026
        .NET 4.7.2
 
     No longer supported frameworks because of dependencies:
@@ -35,7 +38,7 @@
   A build with all custom targets which are not part of a regular build
   is scheduled once a week in the DevOps build pipeline.
   Uncomment the following lines to test a custom test target
-  supported values: net48, net8.0, net9.0, net10.0
+  supported values: net48, net10.0
    -->
   <!--
   <PropertyGroup>
@@ -54,30 +57,6 @@
         <LibTargetFrameworks>net48</LibTargetFrameworks>
       </PropertyGroup>
     </When>
-    <When Condition="'$(CustomTestTarget)' == 'net8.0'">
-      <PropertyGroup>
-        <AppTargetFrameworks>net8.0</AppTargetFrameworks>
-        <AppTargetFramework>net8.0</AppTargetFramework>
-        <TestsTargetFrameworks>net8.0</TestsTargetFrameworks>
-        <LibTargetFrameworks>net8.0</LibTargetFrameworks>
-        <LibCoreTargetFrameworks>net8.0</LibCoreTargetFrameworks>
-        <LibTypesTargetFrameworks>net8.0</LibTypesTargetFrameworks>
-        <LibxTargetFrameworks>net8.0</LibxTargetFrameworks>
-        <HttpsTargetFrameworks>net8.0</HttpsTargetFrameworks>
-      </PropertyGroup>
-    </When>
-    <When Condition="'$(CustomTestTarget)' == 'net9.0'">
-      <PropertyGroup>
-        <AppTargetFrameworks>net9.0</AppTargetFrameworks>
-        <AppTargetFramework>net9.0</AppTargetFramework>
-        <TestsTargetFrameworks>net9.0</TestsTargetFrameworks>
-        <LibTargetFrameworks>net9.0</LibTargetFrameworks>
-        <LibCoreTargetFrameworks>net9.0</LibCoreTargetFrameworks>
-        <LibTypesTargetFrameworks>net9.0</LibTypesTargetFrameworks>
-        <LibxTargetFrameworks>net9.0</LibxTargetFrameworks>
-        <HttpsTargetFrameworks>net9.0</HttpsTargetFrameworks>
-      </PropertyGroup>
-    </When>
     <When Condition="'$(CustomTestTarget)' == 'net10.0'">
       <PropertyGroup>
         <AppTargetFrameworks>net10.0</AppTargetFrameworks>
@@ -88,10 +67,10 @@
     </When>
     <Otherwise>
       <PropertyGroup>
-        <AppTargetFrameworks>net10.0;net9.0;net8.0</AppTargetFrameworks>
-        <AppTargetFramework>net10.0;net9.0;net8.0</AppTargetFramework>
-        <TestsTargetFrameworks>net10.0;net9.0;net8.0</TestsTargetFrameworks>
-        <LibTargetFrameworks>net10.0;net9.0;net8.0;net48</LibTargetFrameworks>
+        <AppTargetFrameworks>net10.0</AppTargetFrameworks>
+        <AppTargetFramework>net10.0</AppTargetFramework>
+        <TestsTargetFrameworks>net10.0</TestsTargetFrameworks>
+        <LibTargetFrameworks>net10.0;net48</LibTargetFrameworks>
       </PropertyGroup>
       <!-- net48 tests need the .NET Framework runtime, which only Windows has; on Linux and macOS
            dotnet test fails with "Could not find 'mono' host". The libraries still build net48 everywhere. -->
