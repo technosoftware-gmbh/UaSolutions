@@ -42,9 +42,9 @@
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Security.Certificates" />
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Core" />
     <PackageReference Include="Newtonsoft.Json" />
-    <ProjectReference Include="..\..\..\src\Technosoftware\UaUtilities\Technosoftware.UaUtilities.csproj" />
-    <ProjectReference Include="..\..\..\src\Technosoftware\UaConfiguration\Technosoftware.UaConfiguration.csproj" />
-    <ProjectReference Include="..\..\..\src\Technosoftware\UaClient\Technosoftware.UaClient.csproj" />	
+    <PackageReference Include="Technosoftware.UaUtilities" />
+    <PackageReference Include="Technosoftware.UaConfiguration" />
+    <PackageReference Include="Technosoftware.UaClient" />	
   </ItemGroup>     
   <ItemGroup>
     <None Update="SampleCompany.SampleClient.Config.xml">

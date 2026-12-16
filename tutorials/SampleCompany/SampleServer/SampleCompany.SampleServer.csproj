@@ -26,9 +26,9 @@
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Types" />
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Security.Certificates" />
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Core" />
-    <ProjectReference Include="..\..\..\src\Technosoftware\UaUtilities\Technosoftware.UaUtilities.csproj" />
-    <ProjectReference Include="..\..\..\src\Technosoftware\UaConfiguration\Technosoftware.UaConfiguration.csproj" />
-    <ProjectReference Include="..\..\..\src\Technosoftware\UaServer\Technosoftware.UaServer.csproj" />
+    <PackageReference Include="Technosoftware.UaUtilities" />
+    <PackageReference Include="Technosoftware.UaConfiguration" />
+    <PackageReference Include="Technosoftware.UaServer" />
   </ItemGroup>   
   <ItemGroup>
     <ProjectReference Include="..\SampleNodeManagers\SampleCompany.SampleNodeManagers.csproj" />
