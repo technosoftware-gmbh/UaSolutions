@@ -35,6 +35,12 @@
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Types" />
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Security.Certificates" />
     <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Core" />
-  </ItemGroup>   
+  </ItemGroup>
+  <!-- The OPC Foundation stack 1.5.378.196 depends on System.Text.Json 10.0.8, which has two known high
+       severity vulnerabilities (GHSA-jhxf-6qff-p2jg / CVE-2026-128145, GHSA-mr7c-36pq-2g89). Reference the
+       patched version directly so it is a dependency of the packages. On .NET 10 the framework copy is used. -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
   <Target Name="GetPackagingOutputs" />
 </Project>
