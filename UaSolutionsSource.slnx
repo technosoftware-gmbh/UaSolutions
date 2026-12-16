@@ -47,11 +47,6 @@
     <Project Path="src/Technosoftware/UaServer/Technosoftware.UaServer.csproj" />
     <Project Path="src/Technosoftware/UaUtilities/Technosoftware.UaUtilities.csproj" />
   </Folder>
-  <Folder Name="/Tutorials/">
-    <Project Path="tutorials/SampleCompany/SampleClient/SampleCompany.SampleClient.csproj" />
-    <Project Path="tutorials/SampleCompany/SampleNodeManagers/SampleCompany.SampleNodeManagers.csproj" />
-    <Project Path="tutorials/SampleCompany/SampleServer/SampleCompany.SampleServer.csproj" />
-  </Folder>
   <Folder Name="/Reference Applications/">
     <Project Path="tutorials/SampleCompany/ReferenceClient/SampleCompany.ReferenceClient.csproj" />
     <Project Path="tutorials/SampleCompany/ReferenceNodeManagers/SampleCompany.ReferenceNodeManagers.csproj" />
