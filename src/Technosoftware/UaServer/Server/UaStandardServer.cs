@@ -3097,8 +3097,9 @@ namespace Technosoftware.UaServer
                     "Server - Start application {ApplicationName}.",
                     configuration.ApplicationName);
 
-                // Setup the minimum nonce length
-                Nonce.SetMinNonceValue((uint)configuration.SecurityConfiguration.NonceLength);
+                // The session nonce length comes from SecurityConfiguration.NonceLength
+                // per server instance (see SessionManager); the process wide
+                // Nonce.SetMinNonceValue is obsolete since the stack 2.0.3.
 
                 // create the datastore for the instance.
                 m_serverInternal = new GenericServerData(

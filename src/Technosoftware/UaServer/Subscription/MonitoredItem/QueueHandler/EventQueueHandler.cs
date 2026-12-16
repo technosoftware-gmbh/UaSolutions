@@ -57,7 +57,7 @@ namespace Technosoftware.UaServer
         /// <summary>
         /// Adds an event to the queue.
         /// </summary>
-        void QueueEvent(EventFieldList fields);
+        void QueueEvent(QueuedEvent fields);
 
         /// <summary>
         /// Publish Events
@@ -68,7 +68,7 @@ namespace Technosoftware.UaServer
         /// <returns>the number of events that were added to the notification queue</returns>
         uint Publish(
             UaServerOperationContext context,
-            Queue<EventFieldList> notifications,
+            Queue<QueuedEvent> notifications,
             uint maxNotificationsPerPublish);
     }
 
@@ -175,7 +175,7 @@ namespace Technosoftware.UaServer
         /// Adds an event to the queue.
         /// </summary>
         /// <exception cref="InvalidOperationException"></exception>
-        public virtual void QueueEvent(EventFieldList fields)
+        public virtual void QueueEvent(QueuedEvent fields)
         {
             // make space in the queue.
             if (m_eventQueue.ItemsInQueue >= m_eventQueue.QueueSize)
@@ -186,8 +186,8 @@ namespace Technosoftware.UaServer
                     throw new InvalidOperationException(
                         "Queue is full and no discarding of old values is allowed");
                 }
-                m_eventQueue.Dequeue(out EventFieldList discarded);
-                TrackDiscardedEvent(discarded?.Handle);
+                m_eventQueue.Dequeue(out QueuedEvent discarded);
+                TrackDiscardedEvent(discarded.Handle);
             }
             // queue the event.
             m_eventQueue.Enqueue(fields);
@@ -223,13 +223,14 @@ namespace Technosoftware.UaServer
         /// <param name="maxNotificationsPerPublish">the maximum number of notifications to enqueue per call</param>
         public uint Publish(
             UaServerOperationContext context,
-            Queue<EventFieldList> notifications,
+            Queue<QueuedEvent> notifications,
             uint maxNotificationsPerPublish)
         {
             uint notificationCount = 0;
             while (notificationCount < maxNotificationsPerPublish &&
-                m_eventQueue.Dequeue(out EventFieldList fields))
+                m_eventQueue.Dequeue(out QueuedEvent queuedEvent))
             {
+                EventFieldList fields = queuedEvent.Fields;
                 foreach (Variant field in fields.EventFields)
                 {
                     // A structure in a variant boxes as the ExtensionObject
@@ -245,7 +246,7 @@ namespace Technosoftware.UaServer
                     }
                 }
 
-                notifications.Enqueue(fields);
+                notifications.Enqueue(queuedEvent);
                 notificationCount++;
             }
             // if overflow event is placed at the end of the queue only set overflow to false if the overflow event

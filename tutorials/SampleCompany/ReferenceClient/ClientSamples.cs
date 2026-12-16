@@ -1385,11 +1385,14 @@ namespace SampleCompany.ReferenceClient
             try
             {
                 // Log MonitoredItem Notification event
-                var notification = e.NotificationValue as MonitoredItemNotification;
+                if (e.NotificationValue is not MonitoredItemNotification notification)
+                {
+                    return;
+                }
                 DateTime localTime = notification.Value.SourceTimestamp.ToLocalTime();
                 m_logger.LogInformation(
                     "Notification: {SequenceNumber} \"{NodeId}\" and Value = {Value} at [{CurrentTime}].",
-                    notification.Message.SequenceNumber,
+                    monitoredItem.LastMessage?.SequenceNumber,
                     monitoredItem.ResolvedNodeId,
                     notification.Value,
                     localTime.ToLongTimeString());
@@ -1410,7 +1413,10 @@ namespace SampleCompany.ReferenceClient
             try
             {
                 // Log MonitoredItem Notification event
-                var notification = e.NotificationValue as EventFieldList;
+                if (e.NotificationValue is not EventFieldList notification)
+                {
+                    return;
+                }
 
                 foreach (KeyValuePair<int, List<QualifiedName>> entry in m_desiredEventFields)
                 {

@@ -189,7 +189,7 @@ namespace Technosoftware.UaServer.Tests
             Assert.That(restored.ItemsInQueue, Is.EqualTo(kQueueItems));
             for (uint i = 0; i < kQueueItems; i++)
             {
-                EventFieldList value = null;
+                QueuedEvent value = default;
                 Assert.That(
                     SpinWait.SpinUntil(() => restored.Dequeue(out value), 5000),
                     $"Dequeue failed for item {i}");

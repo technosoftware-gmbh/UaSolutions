@@ -149,14 +149,19 @@ namespace Technosoftware.UaClient.Tests
 
                             subscription.FastDataChangeCallback = (sub, item, value) =>
                             {
-                                foreach (MonitoredItemNotification dv in item.MonitoredItems)
+                                for (int ii = 0; ii < item.MonitoredItems.Count; ii++)
                                 {
-                                    if (!StatusCode.IsGood(dv.DiagnosticInfo.InnerStatusCode))
+                                    MonitoredItemNotification dv = item.MonitoredItems[ii];
+                                    DiagnosticInfo diagnosticInfo = item.DiagnosticInfos.Count > ii
+                                        ? item.DiagnosticInfos[ii]
+                                        : null;
+                                    if (diagnosticInfo != null &&
+                                        !StatusCode.IsGood(diagnosticInfo.InnerStatusCode))
                                     {
                                         NUnit.Framework.Assert.Fail(
                                             "Monitored item reported bad status code: " +
-                                            dv.DiagnosticInfo.InnerStatusCode +
-                                            dv.DiagnosticInfo.LocalizedText);
+                                            diagnosticInfo.InnerStatusCode +
+                                            diagnosticInfo.LocalizedText);
                                     }
 
                                     valueChanges.AddOrUpdate(

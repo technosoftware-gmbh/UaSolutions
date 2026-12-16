@@ -188,7 +188,7 @@ namespace Technosoftware.UaServer
         /// <returns>True if the caller should re-queue the item for publishing after the next interval elaspses.</returns>
         bool Publish(
             UaServerOperationContext context,
-            Queue<EventFieldList> notifications,
+            Queue<QueuedEvent> notifications,
             uint maxNotificationsPerPublish);
 
         /// <summary>

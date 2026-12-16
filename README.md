@@ -8,7 +8,7 @@ There are only minimal breaking changes because of that which are described in t
 
 Configuration, Client and Server libraries are provided as source code and are not compiled into a separate library. This allows you to easily modify the code if needed and also to use the latest OPC Foundation Stack without having to wait for us to update it.
 
-Develop OPC UA compliant Clients and Servers with C# targeting .NET 10.0, .NET 9.0 or .NET 8.0. Starting with version 6.1, .NET 4.8 is supported as well. 
+Develop OPC UA compliant Clients and Servers with C# targeting .NET 10.0 or .NET 4.8. Version 6.x and version 7.0 also support .NET 9.0 and .NET 8.0; starting with version 7.1 (OPC Foundation stack 2.0.4) they are no longer supported. 
 
 .NET 10.0 allows you develop applications that run on all common platforms available today, including Linux, macOS and Windows 11/10 (including embedded/IoT editions) without requiring platform-specific modifications.
 

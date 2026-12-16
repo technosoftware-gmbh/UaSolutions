@@ -227,6 +227,29 @@ namespace Technosoftware.UaServer
         /// <value>The user identity.</value>
         public IUserIdentity UserIdentity { get; }
 
+        /// <inheritdoc/>
+        /// <remarks>
+        /// <c>null</c> for an anonymous user, the user name of a UserName token, and the
+        /// display name of the identity for any other token (OPC 10000-5 6.4.3).
+        /// </remarks>
+        public string ClientUserId
+        {
+            get
+            {
+                if (UserIdentity == null || UserIdentity.TokenType == UserTokenType.Anonymous)
+                {
+                    return null;
+                }
+
+                if (UserIdentity.TokenHandler?.Token is UserNameIdentityToken userNameToken)
+                {
+                    return userNameToken.UserName;
+                }
+
+                return UserIdentity.DisplayName;
+            }
+        }
+
         /// <summary>
         /// The locales to use for the operation.
         /// </summary>

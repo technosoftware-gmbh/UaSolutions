@@ -470,14 +470,9 @@ namespace Technosoftware.UaClient
             {
                 lock (m_cache)
                 {
-                    if (m_dataCache != null)
+                    if (m_dataCache != null || m_eventCache != null)
                     {
-                        return ((MonitoredItemNotification?)m_lastNotification)?.Message;
-                    }
-
-                    if (m_eventCache != null)
-                    {
-                        return ((EventFieldList?)m_lastNotification)?.Message;
+                        return m_lastMessage;
                     }
 
                     return null;
@@ -520,7 +515,19 @@ namespace Technosoftware.UaClient
         /// <summary>
         /// Saves a data change or event in the cache.
         /// </summary>
-        public void SaveValueInCache(IEncodeable newValue)
+        /// <remarks>
+        /// Since the OPC Foundation stack 2.0.3 a <see cref="MonitoredItemNotification"/> and an
+        /// <see cref="EventFieldList"/> are value types without a <c>Message</c> or
+        /// <c>DiagnosticInfo</c> property, so the message and the diagnostic info are kept
+        /// with the cached value.
+        /// </remarks>
+        /// <param name="newValue">The data change or event.</param>
+        /// <param name="message">The message that contained the data change or event.</param>
+        /// <param name="diagnosticInfo">The diagnostic info sent with a data change.</param>
+        public void SaveValueInCache(
+            IEncodeable newValue,
+            NotificationMessage? message = null,
+            DiagnosticInfo? diagnosticInfo = null)
         {
             lock (m_cache)
             {
@@ -530,6 +537,8 @@ namespace Technosoftware.UaClient
                 bool validateTimestamp = m_lastNotification == null;
 
                 m_lastNotification = newValue;
+                m_lastMessage = message;
+                m_lastDiagnosticInfo = diagnosticInfo;
 
                 if (m_dataCache != null && newValue is MonitoredItemNotification datachange)
                 {
@@ -786,11 +795,6 @@ namespace Technosoftware.UaClient
             ArrayOf<QualifiedName> browsePath,
             uint attributeId)
         {
-            if (eventFields == null)
-            {
-                return null;
-            }
-
             if (State.Filter is not EventFilter filter)
             {
                 return null;
@@ -914,41 +918,54 @@ namespace Technosoftware.UaClient
         }
 
         /// <summary>
-        /// The service result for a data change notification.
+        /// The service result for a data change notification, resolved against the
+        /// string table of the message that contained it.
         /// </summary>
-        public static ServiceResult? GetServiceResult(IEncodeable notification)
+        /// <param name="notification">The data change notification.</param>
+        /// <param name="message">The message that contained the data change.</param>
+        /// <param name="diagnosticInfo">The diagnostic info sent with the data change.</param>
+        public static ServiceResult? GetServiceResult(
+            IEncodeable notification,
+            NotificationMessage? message,
+            DiagnosticInfo? diagnosticInfo = null)
         {
-            if (notification is not MonitoredItemNotification datachange)
-            {
-                return null;
-            }
-
-            NotificationMessage message = datachange.Message;
-
-            if (message == null)
+            if (notification is not MonitoredItemNotification datachange || message == null)
             {
                 return null;
             }
 
             return new ServiceResult(
                 datachange.Value.StatusCode,
-                datachange.DiagnosticInfo,
+                diagnosticInfo,
                 message.StringTable);
         }
 
         /// <summary>
-        /// The service result for a field in an notification
-        /// (the field must contain a Status object).
+        /// The service result for the last data change notification received.
         /// </summary>
-        public static ServiceResult? GetServiceResult(IEncodeable notification, int index)
+        public ServiceResult? GetLastServiceResult()
         {
-            if (notification is not EventFieldList eventFields)
+            lock (m_cache)
             {
-                return null;
+                return m_lastNotification == null
+                    ? null
+                    : GetServiceResult(m_lastNotification, m_lastMessage, m_lastDiagnosticInfo);
             }
+        }
 
-            NotificationMessage? message = eventFields.Message;
-
+        /// <summary>
+        /// The service result for a field in an event notification (the field must
+        /// contain a Status object), resolved against the string table of the message
+        /// that contained the event.
+        /// </summary>
+        /// <param name="eventFields">The event notification.</param>
+        /// <param name="message">The message that contained the event.</param>
+        /// <param name="index">The index of the field.</param>
+        public static ServiceResult? GetServiceResult(
+            in EventFieldList eventFields,
+            NotificationMessage? message,
+            int index)
+        {
             if (message == null)
             {
                 return null;
@@ -971,7 +988,7 @@ namespace Technosoftware.UaClient
 
         /// <summary>
         /// To save memory the cache is by default not initialized
-        /// until <see cref="SaveValueInCache(IEncodeable)"/> is called.
+        /// until a notification is saved in the cache.
         /// </summary>
         private void EnsureCacheIsInitialized()
         {
@@ -1060,6 +1077,8 @@ namespace Technosoftware.UaClient
         private MonitoredItemDataCache? m_dataCache;
         private MonitoredItemEventCache? m_eventCache;
         private IEncodeable? m_lastNotification;
+        private NotificationMessage? m_lastMessage;
+        private DiagnosticInfo? m_lastDiagnosticInfo;
         private event MonitoredItemNotificationEventHandler? m_Notification;
 
         /// <summary>

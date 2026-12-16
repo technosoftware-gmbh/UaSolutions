@@ -980,7 +980,7 @@ namespace Technosoftware.UaServer
             IFilterTarget instance)
         {
             // fetch the event fields.
-            var fields = new EventFieldList { ClientHandle = ClientHandle, Handle = instance };
+            var fields = new EventFieldList { ClientHandle = ClientHandle };
             var eventFields = new List<Variant>(filter.SelectClauses.Count);
 
             foreach (SimpleAttributeOperand clause in filter.SelectClauses)
@@ -1098,15 +1098,14 @@ namespace Technosoftware.UaServer
                     ? new FilteredRetainTarget(instance)
                     : instance;
                 EventFieldList fields = GetEventFields(context, filter, fieldSource);
-                fields.Handle = instance;
-                QueueEvent(fields);
+                QueueEvent(new QueuedEvent(fields, instance));
             }
         }
 
         /// <summary>
         /// Adds an event to the queue.
         /// </summary>
-        public virtual void QueueEvent(EventFieldList fields)
+        public virtual void QueueEvent(QueuedEvent fields)
         {
             lock (m_lock)
             {
@@ -1121,7 +1120,7 @@ namespace Technosoftware.UaServer
         /// Builds the fields of an event the server raises for this monitored item,
         /// such as EventQueueOverflow or RefreshRequired (SourceNode = Server).
         /// </summary>
-        private EventFieldList CreateInternalEvent(
+        private QueuedEvent CreateInternalEvent(
             UaServerOperationContext context,
             BaseEventState e,
             string key,
@@ -1145,7 +1144,7 @@ namespace Technosoftware.UaServer
             e.SetChildValue(systemContext, BrowseNames.SourceName, "Internal", false);
 
             // fetch the event fields.
-            return GetEventFields(
+            EventFieldList fields = GetEventFields(
                 new FilterContext(
                     m_server.NamespaceUris,
                     m_server.TypeTree,
@@ -1153,6 +1152,7 @@ namespace Technosoftware.UaServer
                     m_server.Telemetry),
                 m_filterToUse as EventFilter,
                 e);
+            return new QueuedEvent(fields, e);
         }
 
         /// <summary>
@@ -1303,7 +1303,7 @@ namespace Technosoftware.UaServer
         /// <exception cref="ArgumentNullException"><paramref name="context"/> is <c>null</c>.</exception>
         public virtual bool Publish(
             UaServerOperationContext context,
-            Queue<EventFieldList> notifications,
+            Queue<QueuedEvent> notifications,
             uint maxNotificationsPerPublish)
         {
             if (context == null)
@@ -1344,7 +1344,7 @@ namespace Technosoftware.UaServer
 
                     int notificationsBefore = notifications.Count;
                     uint maxNotifications = maxNotificationsPerPublish;
-                    EventFieldList overflowEvent = null;
+                    QueuedEvent? overflowEvent = null;
 
                     if (m_eventQueueHandler.Overflow)
                     {
@@ -1356,9 +1356,9 @@ namespace Technosoftware.UaServer
                     }
 
                     // place overflow event at the beginning of the queue.
-                    if (overflowEvent != null && m_discardOldest)
+                    if (overflowEvent.HasValue && m_discardOldest)
                     {
-                        notifications.Enqueue(overflowEvent);
+                        notifications.Enqueue(overflowEvent.Value);
                         maxNotificationsPerPublish--;
                     }
 
@@ -1379,11 +1379,11 @@ namespace Technosoftware.UaServer
                     moreValuesToPublish = m_eventQueueHandler?.ItemsInQueue > 0;
 
                     // place overflow event at the end of the queue if queue is empty.
-                    if (overflowEvent != null && !m_discardOldest)
+                    if (overflowEvent.HasValue && !m_discardOldest)
                     {
                         if (notificationCount < maxNotificationsPerPublish)
                         {
-                            notifications.Enqueue(overflowEvent);
+                            notifications.Enqueue(overflowEvent.Value);
                         }
                         else
                         {
