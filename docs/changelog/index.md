@@ -1,6 +1,23 @@
 # Changelog
 
 -------------------------------------------------------------------------------------------------------------
+## OPC UA Solutions .NET - 6.2.3
+
+Security update. The OPC Foundation stack 1.5.378.196 depends on `System.Text.Json` 10.0.8, which has two known
+high severity vulnerabilities: [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)
+(CVE-2026-128145, .NET denial of service) and
+[GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89). There is no newer 1.5.378 stack
+release, so the packages now depend on the patched version directly.
+
+### Changes
+
+- `Technosoftware.UaSolutions.UaConfiguration` (and so UaClient and UaServer) references `System.Text.Json`
+  10.0.16 on .NET 9.0, .NET 8.0 and .NET 4.8. On .NET 10.0 the framework copy is used: install the .NET 10.0.16
+  runtime or later, which fixes CVE-2026-128145 there.
+- The `Microsoft.Extensions.*` and `System.*` package versions moved to 10.0.16.
+- A restore with NuGet audit (`NU1903` as an error) no longer fails.
+
+-------------------------------------------------------------------------------------------------------------
 ## OPC UA Solutions .NET - 6.2.2
 
 ### Breaking Changes

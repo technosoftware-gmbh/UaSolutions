@@ -41,4 +41,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <!-- The OPC Foundation stack 1.5.378.196 depends on System.Text.Json 10.0.8 (GHSA-jhxf-6qff-p2jg,
+       GHSA-mr7c-36pq-2g89); use the patched version. On .NET 10 the framework copy is used. -->
+  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
 </Project>
